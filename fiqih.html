@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evaluasi PAI — Tahiyatul Masjid, Zikir & Doa, Pengurusan Jenazah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            emeraldbrand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            sand: {
+              50: '#faf8f5',
+              100: '#f3efe8',
+              200: '#e5dfd3',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #faf8f5;
+      color: #1e293b;
+    }
+    .geometric-pattern {
+      background-image: radial-gradient(#05966918 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen geometric-pattern flex flex-col">
+  <!-- Toast / Notification Banner (pengganti alert) -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white px-4 py-3 shadow-xl border border-slate-700 text-sm flex items-center gap-3 transition-all">
+    <span id="toastIcon" class="text-emerald-400 font-bold">✓</span>
+    <span id="toastMessage" class="flex-1">Pemberitahuan</span>
+    <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-white p-1" aria-label="Tutup notifikasi">✕</button>
+  </div>
+
+  <!-- Header Navigasi Utama -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-sand-200 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+          ☪
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">
+            Bank Soal & Kuis PAI (35 Soal)
+          </h1>
+          <p class="text-xs text-slate-500 truncate">
+            Bab 1 Tahiyatul Masjid · Bab 2 Zikir & Doa · Bab 3 Pengurusan Jenazah
+          </p>
+        </div>
+      </div>
+
+      <!-- Switch Mode Siswa / Mode Guru + Panduan GitHub -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="inline-flex rounded-xl bg-sand-100 p-1 border border-sand-200" role="group" aria-label="Pilihan Mode">
+          <button
+            id="btnModeStudent"
+            type="button"
+            onclick="switchMode('student')"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-700 text-white shadow-sm"
+          >
+            Mode Siswa
+          </button>
+          <button
+            id="btnModeTeacher"
+            type="button"
+            onclick="switchMode('teacher')"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:bg-white"
+          >
+            Mode Guru (Kunci & Analisis)
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onclick="openGithubModal()"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white transition flex items-center gap-1.5 shadow-sm"
+        >
+          <span>⬆</span>
+          <span class="hidden sm:inline">Upload GitHub</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ==================== MODE SISWA ==================== -->
+    <section id="studentView" class="space-y-6">
+      <!-- Panel Kontrol & Progres Siswa -->
+      <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+              Mode Interaktif Siswa
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+              Latihan Soal Pilihan Ganda
+            </h2>
+            <p class="text-sm text-slate-600">
+              Pilih bab atau kerjakan seluruh 35 soal. Anda dapat mengaktifkan umpan balik langsung atau mengumpulkan jawaban untuk melihat nilai per bab.
+            </p>
+          </div>
+
+          <!-- Pengaturan Kuis -->
+          <div class="flex flex-wrap items-center gap-2.5 no-print">
+            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-sand-50 border border-sand-200 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer">
+              <input id="instantFeedbackToggle" type="checkbox" class="rounded text-emerald-600 focus:ring-emerald-500" />
+              <span>Umpan Balik Langsung</span>
+            </label>
+
+            <button
+              id="timerToggleBtn"
+              type="button"
+              onclick="toggleTimer()"
+              class="px-3 py-2 rounded-xl bg-sand-50 hover:bg-sand-100 border border-sand-200 text-xs sm:text-sm font-semibold text-slate-700 transition flex items-center gap-1.5"
+            >
+              <span>⏱</span>
+              <span id="timerDisplay">Timer: Off</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="resetStudentQuiz()"
+              class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 border border-rose-200 text-xs sm:text-sm font-semibold text-rose-700 transition"
+            >
+              Reset Jawaban
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Bab -->
+        <div class="flex flex-wrap gap-2 pt-1 no-print" id="studentChapterFilters">
+          <button type="button" data-chapter="all" onclick="setStudentChapter('all')" class="chapter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-700 text-white shadow-sm transition">
+            Semua Bab (35 Soal)
+          </button>
+          <button type="button" data-chapter="Bab 1" onclick="setStudentChapter('Bab 1')" class="chapter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sand-100 hover:bg-sand-200 text-slate-700 transition">
+            Bab 1: Tahiyatul Masjid
+          </button>
+          <button type="button" data-chapter="Bab 2" onclick="setStudentChapter('Bab 2')" class="chapter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sand-100 hover:bg-sand-200 text-slate-700 transition">
+            Bab 2: Zikir & Doa
+          </button>
+          <button type="button" data-chapter="Bab 3" onclick="setStudentChapter('Bab 3')" class="chapter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sand-100 hover:bg-sand-200 text-slate-700 transition">
+            Bab 3: Pengurusan Jenazah
+          </button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="space-y-1.5 pt-1">
+          <div class="flex justify-between text-xs sm:text-sm font-semibold text-slate-700">
+            <span id="progressLabel">Terjawab: 0 dari 35 soal</span>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="w-full h-3 bg-sand-100 rounded-full overflow-hidden border border-sand-200">
+            <div id="progressBar" class="h-full bg-emerald-600 transition-all duration-300 rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ringkasan Hasil Setelah Submit -->
+      <div id="resultSummaryCard" class="hidden bg-white rounded-2xl border-2 border-emerald-600 shadow-md p-5 sm:p-7 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-sand-200 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Rekapitulasi Hasil Kuis</span>
+            <h3 id="resultHeading" class="text-2xl font-extrabold text-slate-900 mt-0.5">Skor Anda: 0 / 100</h3>
+            <p id="resultSubtext" class="text-sm text-slate-600 mt-1">Jawaban benar: 0 dari 0 soal yang ditampilkan.</p>
+          </div>
+          <div class="flex items-center gap-2.5 no-print">
+            <button type="button" onclick="reviewAllAnswers()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition">
+              Lihat Pembahasan Jawaban
+            </button>
+            <button type="button" onclick="resetStudentQuiz()" class="px-4 py-2.5 rounded-xl bg-sand-100 hover:bg-sand-200 text-slate-800 text-sm font-semibold transition">
+              Ulangi Kuis
+            </button>
+          </div>
+        </div>
+
+        <!-- Rincian per Bab -->
+        <div id="chapterBreakdownGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Daftar Soal Siswa -->
+      <div id="studentQuestionsContainer" class="space-y-4"></div>
+
+      <!-- Tombol Kumpulkan Jawaban -->
+      <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 no-print">
+        <p class="text-sm text-slate-600 text-center sm:text-left">
+          Sudah selesai mengerjakan? Klik <strong>Kumpulkan & Nilai</strong> untuk melihat skor total serta rincian per bab.
+        </p>
+        <button
+          type="button"
+          onclick="submitStudentQuiz()"
+          class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm sm:text-base shadow-sm transition"
+        >
+          Kumpulkan & Nilai
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== MODE GURU ==================== -->
+    <section id="teacherView" class="hidden space-y-6">
+      <!-- Header & Filter Mode Guru -->
+      <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900">
+              Mode Guru · Kunci Jawaban & Analisis Butir Soal
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+              Telaah 35 Butir Soal, Kunci Jawaban & Analisis
+            </h2>
+            <p class="text-sm text-slate-600">
+              Setiap butir soal dilengkapi kunci jawaban, bab/topik, tingkat kognitif & kesukaran, gagasan utama materi, serta alasan kebenaran kunci dan pengecoh.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <button
+              type="button"
+              onclick="exportQuestionsJSON()"
+              class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition"
+            >
+              Salin Data JSON
+            </button>
+            <button
+              type="button"
+              onclick="window.print()"
+              class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition"
+            >
+              Cetak / Simpan PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Pencarian & Filter Bab Guru -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1 no-print">
+          <div class="md:col-span-2">
+            <label for="teacherSearchInput" class="sr-only">Cari soal atau kata kunci</label>
+            <input
+              id="teacherSearchInput"
+              type="text"
+              oninput="renderTeacherView()"
+              placeholder="Cari nomor soal, pertanyaan, opsi, atau kata kunci (misal: tawaf, tadaruk, kafan, takbir)..."
+              class="w-full px-4 py-2.5 rounded-xl border border-sand-200 bg-sand-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm"
+            />
+          </div>
+          <div>
+            <label for="teacherChapterSelect" class="sr-only">Filter Bab Guru</label>
+            <select
+              id="teacherChapterSelect"
+              onchange="renderTeacherView()"
+              class="w-full px-4 py-2.5 rounded-xl border border-sand-200 bg-sand-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm font-medium text-slate-700"
+            >
+              <option value="all">Semua Bab (35 Soal)</option>
+              <option value="Bab 1">Bab 1: Salat Sunah Tahiyatul Masjid</option>
+              <option value="Bab 2">Bab 2: Zikir dan Doa</option>
+              <option value="Bab 3">Bab 3: Pengurusan Jenazah dan Ziarah Kubur</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="teacherStatsBar" class="flex flex-wrap gap-2 text-xs font-semibold text-slate-600 pt-1"></div>
+      </div>
+
+      <!-- Kontainer Kartu Analisis Guru -->
+      <div id="teacherQuestionsContainer" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-sand-200 py-5 mt-8 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>Aplikasi Kuis Interaktif PAI — Berbasis Materi Tahiyatul Masjid, Zikir & Doa, serta Pengurusan Jenazah.</p>
+      <p>Siap diunggah sebagai <code class="px-1.5 py-0.5 rounded bg-sand-100 text-slate-700">index.html</code> ke GitHub Pages.</p>
+    </div>
+  </footer>
+
+  <!-- Modal Panduan Upload ke GitHub Pages -->
+  <div id="githubModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-xl w-full border border-sand-200 shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-sand-200 pb-3">
+        <h3 class="text-lg font-bold text-slate-900">Cara Upload ke GitHub & GitHub Pages</h3>
+        <button type="button" onclick="closeGithubModal()" class="p-1.5 rounded-lg text-slate-500 hover:bg-sand-100" aria-label="Tutup modal">✕</button>
+      </div>
+      <ol class="list-decimal list-inside space-y-2.5 text-sm text-slate-700 leading-relaxed">
+        <li>Simpan kode aplikasi ini ke komputer Anda dengan nama <code class="px-1.5 py-0.5 rounded bg-sand-100 font-semibold">index.html</code>.</li>
+        <li>Masuk ke akun <strong>GitHub</strong> Anda, lalu buat <strong>New repository</strong> (misalnya: <code class="px-1.5 py-0.5 rounded bg-sand-100">kuis-pai</code>), pilih <em>Public</em>, lalu klik <em>Create repository</em>.</li>
+        <li>Klik <strong>uploading an existing file</strong>, seret atau pilih file <code class="px-1.5 py-0.5 rounded bg-sand-100">index.html</code>, lalu klik <strong>Commit changes</strong>.</li>
+        <li>Buka tab <strong>Settings</strong> di repositori tersebut &rarr; menu <strong>Pages</strong> (di bilah kiri).</li>
+        <li>Pada bagian <em>Branch</em>, pilih <code class="px-1.5 py-0.5 rounded bg-sand-100">main</code> dan folder <code class="px-1.5 py-0.5 rounded bg-sand-100">/ (root)</code>, lalu klik <strong>Save</strong>. Tunggu sekitar 1–2 menit hingga tautan situs aktif.</li>
+      </ol>
+      <div class="pt-2 flex justify-end">
+        <button type="button" onclick="closeGithubModal()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">
+          Mengerti
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Bank Soal 35 Butir Pilihan Ganda (Bab 1, Bab 2, Bab 3)
+     * Seluruh pertanyaan, opsi, kunci jawaban, dan analisis disusun berdasarkan materi yang diberikan.
+     */
+    const QUESTIONS = [
+      // ==================== BAB 1: SALAT SUNAH TAHIYATUL MASJID (10 SOAL) ====================
+      {
+        id: 1,
+        chapter: "Bab 1",
+        topic: "Kesunatan & Waktu Tahiyatul Masjid",
+        level: "C1 · Mudah",
+        question: "Bagaimana ketentuan waktu pelaksanaan salat sunah tahiyatul masjid menurut materi yang dipelajari?",
+        options: {
+          A: "Hanya boleh dikerjakan setelah salat fardu Subuh dan Ashar",
+          B: "Tidak memiliki waktu khusus, dapat dikerjakan setiap saat baik siang maupun malam",
+          C: "Hanya dianjurkan pada hari Jumat sebelum azan berkumandang",
+          D: "Hanya boleh dilakukan pada sepertiga malam terakhir"
+        },
+        answer: "B",
+        keyConcept: "Salat sunah tahiyatul masjid tidak memiliki waktu khusus dan bisa dikerjakan kapan saja (siang maupun malam).",
+        analysis: "Jawaban B tepat karena salat tahiyatul masjid tidak dibatasi waktu tertentu sehingga dapat dilaksanakan setiap saat, baik siang maupun malam. Opsi A, C, dan D adalah pengecoh yang mengaitkannya dengan waktu salat tertentu atau hari Jumat saja."
+      },
+      {
+        id: 2,
+        chapter: "Bab 1",
+        topic: "Tata Cara & Niat Tahiyatul Masjid",
+        level: "C1 · Mudah",
+        question: "Salat sunah tahiyatul masjid dimulai dengan takbiratul ihram dan diakhiri dengan salam. Berapa jumlah rakaat dan salamnya?",
+        options: {
+          A: "Satu rakaat dengan satu kali salam",
+          B: "Dua rakaat dengan dua kali salam",
+          C: "Dua rakaat dengan satu kali salam",
+          D: "Empat rakaat dengan satu kali salam"
+        },
+        answer: "C",
+        keyConcept: "Tata cara tahiyatul masjid: dimulai takbiratul ihram, dua rakaat dengan satu kali salam, dan ditutup salam.",
+        analysis: "Jawaban C benar karena sesuai tata cara pada materi, salat tahiyatul masjid dilaksanakan dua rakaat dengan satu kali salam lalu ditutup dengan salam. Opsi A, B, dan D keliru dalam jumlah rakaat maupun salam."
+      },
+      {
+        id: 3,
+        chapter: "Bab 1",
+        topic: "Aturan Khusus Tahiyatul Masjid",
+        level: "C2 · Mudah",
+        question: "Aturan khusus yang melekat pada salat sunah tahiyatul masjid adalah...",
+        options: {
+          A: "Harus dilakukan secara berjamaah bersama imam masjid",
+          B: "Harus dilakukan di dalam masjid",
+          C: "Wajib menggunakan pengeras suara saat membaca niat",
+          D: "Hanya boleh dilakukan oleh musafir yang baru tiba"
+        },
+        answer: "B",
+        keyConcept: "Aturan khusus salat tahiyatul masjid ialah pelaksanaannya harus di dalam masjid.",
+        analysis: "Jawaban B tepat karena aturan khusus tahiyatul masjid adalah harus dikerjakan di dalam masjid. Opsi A, C, dan D tidak sesuai dengan ketentuan dalam materi."
+      },
+      {
+        id: 4,
+        chapter: "Bab 1",
+        topic: "Kondisi Tidak Dianjurkan Tahiyatul Masjid",
+        level: "C2 · Sedang",
+        question: "Seseorang masuk ke masjid ketika imam salat fardu telah memulai salat jamaah atau iqamah sudah dikumandangkan. Bagaimana sikap yang sesuai materi?",
+        options: {
+          A: "Tetap mendahulukan tahiyatul masjid di sudut ruangan sebelum ikut jamaah",
+          B: "Tidak dianjurkan mendahulukan tahiyatul masjid karena imam sudah memulai atau mendekati salat jamaah",
+          C: "Membatalkan niat salat fardu dan menggantinya dengan tahiyatul masjid",
+          D: "Menunggu hingga seluruh jamaah selesai salam baru mengerjakan tahiyatul masjid"
+        },
+        answer: "B",
+        keyConcept: "Kondisi pertama tidak dianjurkan tahiyatul masjid: masuk saat imam memulai atau mendekati salat jamaah (misalnya iqamah sudah dikumandangkan).",
+        analysis: "Jawaban B benar karena ketika imam sudah memulai atau mendekati salat jamaah (seperti saat iqamah dikumandangkan), tahiyatul masjid tidak dianjurkan. Opsi A bertentangan dengan ketentuan tersebut, sedangkan C dan D tidak tepat."
+      },
+      {
+        id: 5,
+        chapter: "Bab 1",
+        topic: "Kondisi Tidak Dianjurkan Tahiyatul Masjid",
+        level: "C2 · Sedang",
+        question: "Ketika memasuki Masjidil Haram, amalan apa yang lebih dianjurkan daripada sibuk melakukan salat tahiyatul masjid?",
+        options: {
+          A: "Melakukan tawaf",
+          B: "Membaca doa selamat berulang kali",
+          C: "Melaksanakan salat jenazah",
+          D: "Berzikir dengan suara keras"
+        },
+        answer: "A",
+        keyConcept: "Kondisi kedua tidak dianjurkan tahiyatul masjid: saat memasuki Masjidil Haram, lebih dianjurkan melakukan tawaf.",
+        analysis: "Jawaban A tepat sesuai materi bahwa saat memasuki Masjidil Haram tidak dianjurkan sibuk tahiyatul masjid, melainkan lebih dianjurkan melakukan tawaf. Opsi B, C, dan D bukan amalan yang dianjurkan secara khusus dalam konteks tersebut."
+      },
+      {
+        id: 6,
+        chapter: "Bab 1",
+        topic: "Kondisi Tidak Dianjurkan Tahiyatul Masjid",
+        level: "C2 · Sedang",
+        question: "Kondisi ketiga yang membuat salat tahiyatul masjid tidak dianjurkan menurut materi adalah...",
+        options: {
+          A: "Masuk masjid pada waktu malam hari",
+          B: "Saat hari Jumat dan pembacaan khutbah hampir selesai",
+          C: "Ketika masjid dalam keadaan sepi jamaah",
+          D: "Setelah mengumandangkan azan Subuh"
+        },
+        answer: "B",
+        keyConcept: "Kondisi ketiga tidak dianjurkan tahiyatul masjid: hari Jumat ketika pembacaan khutbah hampir selesai.",
+        analysis: "Jawaban B benar karena materi menyebutkan tidak dianjurkan pada saat hari Jumat dan pembacaan khutbah hampir selesai. Opsi A dan C justru termasuk waktu yang diperbolehkan/umum, sedangkan D bukan salah satu dari tiga kondisi tersebut."
+      },
+      {
+        id: 7,
+        chapter: "Bab 1",
+        topic: "Tata Cara Tahiyatul Masjid",
+        level: "C1 · Mudah",
+        question: "Urutan awal dan akhir pelaksanaan salat sunah tahiyatul masjid yang tepat adalah...",
+        options: {
+          A: "Dimulai dengan salam dan diakhiri dengan takbiratul ihram",
+          B: "Dimulai dengan takbiratul ihram dan ditutup dengan salam",
+          C: "Dimulai dengan sujud syukur dan diakhiri dengan tahlil",
+          D: "Dimulai dengan membaca doa selamat dan diakhiri takbir"
+        },
+        answer: "B",
+        keyConcept: "Salat tahiyatul masjid dimulai dengan takbiratul ihram dan ditutup dengan salam.",
+        analysis: "Jawaban B sesuai teks materi bahwa salat tahiyatul masjid dimulai dengan takbiratul ihram, dilakukan dua rakaat dengan satu kali salam, dan ditutup dengan salam."
+      },
+      {
+        id: 8,
+        chapter: "Bab 1",
+        topic: "Analisis Kasus Tahiyatul Masjid",
+        level: "C3 · Sedang",
+        question: "Ahmad tiba di masjid lingkungan rumahnya pada pukul 20.15 WIB saat tidak ada salat jamaah maupun khutbah. Ia masuk ke dalam masjid dan berniat salat sunah tahiyatul masjid. Bagaimana hukum/ketentuan tindakannya menurut materi?",
+        options: {
+          A: "Tidak sesuai karena salat tahiyatul masjid hanya boleh dilakukan di siang hari",
+          B: "Sesuai karena dilakukan di dalam masjid pada waktu malam tanpa ada kondisi yang melarang/tidak menganjurkan",
+          C: "Tidak sesuai karena tidak didahului tawaf terlebih dahulu",
+          D: "Tidak sesuai karena malam hari termasuk waktu terlarang mutlak"
+        },
+        answer: "B",
+        keyConcept: "Dapat dikerjakan kapan saja (siang/malam) di dalam masjid selama tidak masuk salah satu dari 3 kondisi yang tidak dianjurkan.",
+        analysis: "Jawaban B benar: waktu malam diperbolehkan, dilakukan di dalam masjid, dan tidak sedang terjadi salat jamaah/iqamah, masuk Masjidil Haram, atau khutbah Jumat hampir selesai. Opsi A, C, dan D keliru."
+      },
+      {
+        id: 9,
+        chapter: "Bab 1",
+        topic: "Perbandingan Ketentuan Tahiyatul Masjid",
+        level: "C3 · Sedang",
+        question: "Manakah pernyataan yang paling tepat membedakan kondisi masuk masjid biasa dengan masuk Masjidil Haram berdasarkan materi?",
+        options: {
+          A: "Di masjid biasa wajib tawaf, sedangkan di Masjidil Haram wajib tahiyatul masjid",
+          B: "Di masjid biasa tahiyatul masjid dianjurkan (selama tidak ada 3 kondisi pengecualian), sedangkan di Masjidil Haram lebih dianjurkan tawaf",
+          C: "Di masjid biasa hanya satu rakaat, sedangkan di Masjidil Haram empat rakaat",
+          D: "Keduanya melarang salat sunah pada siang hari"
+        },
+        answer: "B",
+        keyConcept: "Masjidil Haram lebih dianjurkan tawaf daripada sibuk tahiyatul masjid; di masjid umum dianjurkan tahiyatul masjid selama tidak ada 3 kondisi tersebut.",
+        analysis: "Jawaban B tepat menggambarkan perbedaan berdasarkan materi: saat memasuki Masjidil Haram lebih dianjurkan melakukan tawaf daripada sibuk tahiyatul masjid. Opsi A, C, dan D tidak sesuai materi."
+      },
+      {
+        id: 10,
+        chapter: "Bab 1",
+        topic: "Kesunatan Tahiyatul Masjid",
+        level: "C2 · Mudah",
+        question: "Berdasarkan materi Bab 1, dasar kesunatan salat tahiyatul masjid merujuk pada...",
+        options: {
+          A: "Hadis Rasulullah sallallahu alaihi wasallam",
+          B: "Ketentuan zakat fitrah tahunan",
+          C: "Aturan mengkafani jenazah laki-laki",
+          D: "Tata cara penguburan di liang lahat"
+        },
+        answer: "A",
+        keyConcept: "Kesunatan salat tahiyatul masjid didasarkan pada hadis Rasulullah sallallahu alaihi wasallam.",
+        analysis: "Jawaban A benar sesuai judul dan isi awal Bab 1: kesunatan salat tahiyatul masjid berdasarkan hadis Rasulullah. Opsi B, C, dan D berasal dari bab lain atau tidak relevan."
+      },
+
+      // ==================== BAB 2: ZIKIR DAN DOA (13 SOAL) ====================
+      {
+        id: 11,
+        chapter: "Bab 2",
+        topic: "Pengertian Zikir",
+        level: "C1 · Mudah",
+        question: "Secara bahasa, kata zikir berasal dari bahasa Arab żakara, yażkuru, żikran yang berarti...",
+        options: {
+          A: "Memohon, meminta, atau berharap",
+          B: "Mengingat, menyebut, menuturkan, atau mengurangi",
+          C: "Menyucikan, menguburkan, atau memandikan",
+          D: "Menyeru, memanggil, atau mengajak"
+        },
+        answer: "B",
+        keyConcept: "Secara bahasa, zikir (żakara, yażkuru, żikran) berarti mengingat, menyebut, menuturkan, atau mengurangi.",
+        analysis: "Jawaban B tepat sesuai definisi kebahasaan zikir pada Bab 2. Sedangkan 'panggilan atau seruan' (opsi D) adalah arti bahasa dari kata doa."
+      },
+      {
+        id: 12,
+        chapter: "Bab 2",
+        topic: "Dalil Zikir (QS Al-Baqarah: 152)",
+        level: "C2 · Mudah",
+        question: "Pesan utama dalam Surah Al-Baqarah ayat 152 yang dicantumkan pada materi adalah...",
+        options: {
+          A: "Berdoalah kepada-Ku niscaya akan Aku perkenankan bagimu",
+          B: "Maka ingatlah kepada-Ku, Aku pun akan ingat kepadamu, dan bersyukurlah serta janganlah ingkar",
+          C: "Janganlah kalian memandikan orang yang mati syahid dalam jihad",
+          D: "Hendaknya memandikan jenazah orang-orang terpercaya"
+        },
+        answer: "B",
+        keyConcept: "QS Al-Baqarah ayat 152: 'Maka ingatkanlah kepadaku, aku pun akan ingat kepadamu. Bersykurlah kepadaku dan janganlah kamu ingkar kepadaku.'",
+        analysis: "Jawaban B benar karena langsung mengutip makna QS Al-Baqarah ayat 152 pada materi. Opsi A adalah QS Al-Mu'min ayat 60, sedangkan C dan D adalah hadis pada Bab 3."
+      },
+      {
+        id: 13,
+        chapter: "Bab 2",
+        topic: "Tata Cara Berzikir (QS Al-A'raf: 205)",
+        level: "C2 · Sedang",
+        question: "Berdasarkan firman Allah pada Surah Al-A'raf ayat 205 dalam materi, tata cara berzikir meliputi sikap...",
+        options: {
+          A: "Tadaruk (merasa hina di hadapan Allah), rasa takut kepada Allah, dan berbisik-bisik (tidak mengeraskan suara)",
+          B: "Mengeraskan suara, berdiri menghadap ke barat, dan bertepuk tangan",
+          C: "Sambil berjalan cepat, bersenda gurau, dan melantunkan syair",
+          D: "Hanya dilakukan setelah salat Jumat dengan suara keras"
+        },
+        answer: "A",
+        keyConcept: "QS Al-A'raf ayat 205 memuat tiga hal: tadaruk (merasa hina di hadapan Allah), rasa takut kepada Allah, dan berbisik-bisik (tidak mengeraskan suara).",
+        analysis: "Jawaban A tepat merangkum ketiga poin tata cara berzikir menurut QS Al-A'raf ayat 205 pada materi. Opsi B, C, dan D bertentangan dengan adab yang dijelaskan."
+      },
+      {
+        id: 14,
+        chapter: "Bab 2",
+        topic: "Pengertian & Dalil Doa",
+        level: "C1 · Mudah",
+        question: "Secara bahasa, kata doa berasal dari da'a, yad'u, du'a yang berarti panggilan atau seruan. Menurut istilah, doa berarti...",
+        options: {
+          A: "Permohonan sesuatu kepada Allah subhanahu wa taala yang disampaikan umat manusia sebagai makhluk-Nya",
+          B: "Membaca tasbih dan tahmid sebanyak tiga puluh tiga kali",
+          C: "Memasukkan jenazah ke liang lahat setelah disolatkan",
+          D: "Mengucapkan salam untuk mengakhiri salat sunah"
+        },
+        answer: "A",
+        keyConcept: "Secara istilah, doa adalah permohonan sesuatu kepada Allah subhanahu wa taala yang disampaikan manusia sebagai makhluk-Nya.",
+        analysis: "Jawaban A benar sesuai definisi istilah doa pada materi. Opsi B, C, dan D merupakan amalan lain yang tidak mendefinisikan doa secara istilah."
+      },
+      {
+        id: 15,
+        chapter: "Bab 2",
+        topic: "Dalil Doa (QS Al-Mu'min: 60)",
+        level: "C1 · Mudah",
+        question: "Janji Allah kepada orang yang berdoa sebagaimana tercantum dalam Surah Al-Mu'min ayat 60 adalah...",
+        options: {
+          A: "Akan diberi pahala berlipat ganda tanpa dihisab",
+          B: "Niscaya akan diperkenankan (dikabulkan) baginya",
+          C: "Akan dibebaskan dari kewajiban salat fardu",
+          D: "Akan diberikan harta yang melimpah seketika"
+        },
+        answer: "B",
+        keyConcept: "QS Al-Mu'min ayat 60: 'Berdoalah kepada-Ku, niscaya akan Aku perkenankan bagimu.'",
+        analysis: "Jawaban B tepat berdasarkan terjemahan QS Al-Mu'min ayat 60 pada materi. Opsi A, C, dan D tidak terdapat pada ayat tersebut."
+      },
+      {
+        id: 16,
+        chapter: "Bab 2",
+        topic: "Manfaat Zikir dan Doa",
+        level: "C2 · Mudah",
+        question: "Berikut ini yang termasuk manfaat zikir dan doa menurut materi Bab 2 adalah...",
+        options: {
+          A: "Mendekatkan diri kepada Allah, memberikan ketenangan/obat hati, dan meningkatkan ibadah",
+          B: "Menggugurkan kewajiban sedekah dan zakat mal",
+          C: "Menjadikan seseorang tidak perlu lagi berusaha secara nyata",
+          D: "Menghapuskan rukun salat fardu"
+        },
+        answer: "A",
+        keyConcept: "Manfaat zikir & doa: mendekatkan diri kepada Allah, memberi ketenangan/obat hati, dan meningkatkan ibadah kepada Allah.",
+        analysis: "Jawaban A sesuai dengan tiga manfaat utama zikir dan doa pada Bab 2. Opsi B, C, dan D keliru."
+      },
+      {
+        id: 17,
+        chapter: "Bab 2",
+        topic: "Hafalan Zikir Setelah Salat Fardu",
+        level: "C1 · Mudah",
+        question: "Bacaan 'Subhanallah' dalam rangkaian zikir merupakan bacaan...",
+        options: {
+          A: "Tahmid",
+          B: "Tasbih",
+          C: "Takbir",
+          D: "Tahlil"
+        },
+        answer: "B",
+        keyConcept: "Tasbih = Subhanallah; Tahmid = Alhamdulillah; Takbir = Allahu Akbar; Tahlil = Lailahaillallah...",
+        analysis: "Jawaban B benar karena 'Subhanallah' adalah bacaan tasbih. 'Alhamdulillah' adalah tahmid, 'Allahu Akbar' adalah takbir, dan 'Lailahaillallah...' adalah tahlil."
+      },
+      {
+        id: 18,
+        chapter: "Bab 2",
+        topic: "Hafalan Doa Setelah Salat Fardu",
+        level: "C1 · Sedang",
+        question: "Lafaz doa 'Allahumma antas salam wa minkas salam wa ilaika ya'uddus salam...' yang tercantum pada materi dikenal sebagai...",
+        options: {
+          A: "Doa selamat",
+          B: "Doa untuk kedua orang tua",
+          C: "Doa diberi ilmu bermanfaat",
+          D: "Bacaan istighfar"
+        },
+        answer: "A",
+        keyConcept: "Bacaan doa selamat diawali 'Allahumma antas salam wa minkas salam wa ilaika ya'uddus salam...'.",
+        analysis: "Jawaban A benar karena lafaz tersebut adalah bacaan doa selamat pada materi hafalan zikir dan doa setelah salat fardu."
+      },
+      {
+        id: 19,
+        chapter: "Bab 2",
+        topic: "Hafalan Doa Sehari-hari",
+        level: "C1 · Mudah",
+        question: "Doa 'Rabbighfirli wa liwalidayya warhamhuma kama rabbayani saghira' dipanjatkan untuk...",
+        options: {
+          A: "Meminta ketenangan hati saat perang",
+          B: "Kedua orang tua",
+          C: "Keselamatan dalam perjalanan jauh",
+          D: "Keluarga jenazah yang sedang berduka"
+        },
+        answer: "B",
+        keyConcept: "Doa untuk kedua orang tua: 'Rabbighfirli wa liwalidayya warhamhuma kama rabbayani saghira.'",
+        analysis: "Jawaban B tepat karena doa tersebut adalah doa memohon ampunan dan rahmat bagi kedua orang tua sebagaimana mereka mengasuh di waktu kecil."
+      },
+      {
+        id: 20,
+        chapter: "Bab 2",
+        topic: "Hafalan Doa Ilmu Bermanfaat",
+        level: "C1 · Sedang",
+        question: "Dalam doa memohon ilmu bermanfaat ('Allahumma inni as'aluka 'ilman nafi'a...'), selain ilmu yang bermanfaat juga dimohonkan...",
+        options: {
+          A: "Rizqan tayyiba (rezeki yang baik) dan 'amalan mutaqabbala (amal yang diterima)",
+          B: "Umur yang panjang tanpa amal dan harta berlimpah",
+          C: "Kemenangan dalam perlombaan dan pujian manusia",
+          D: "Keringanan dari membaca Al-Qur'an"
+        },
+        answer: "A",
+        keyConcept: "Doa ilmu bermanfaat memohon: 'ilman nafi'a (ilmu bermanfaat), rizqan tayyiba (rezeki yang baik), dan 'amalan mutaqabbala (amal yang diterima).",
+        analysis: "Jawaban A benar sesuai lafaz doa diberi ilmu bermanfaat yang tercantum pada materi Bab 2."
+      },
+      {
+        id: 21,
+        chapter: "Bab 2",
+        topic: "Cara Berzikir & Berdoa",
+        level: "C2 · Sedang",
+        question: "Cara melakukan zikir pada materi terbagi ke dalam tiga ranah, yaitu zikir dengan hati, zikir dengan ucapan, dan zikir dengan...",
+        options: {
+          A: "Perbuatan",
+          B: "Harta benda",
+          C: "Nyanyian",
+          D: "Isyarat tangan saja"
+        },
+        answer: "A",
+        keyConcept: "Cara berzikir: dengan hati, dengan ucapan, dan dengan perbuatan.",
+        analysis: "Jawaban A tepat karena materi menyebutkan cara melakukan zikir adalah berzikir dengan hati, ucapan, dan perbuatan."
+      },
+      {
+        id: 22,
+        chapter: "Bab 2",
+        topic: "Tata Cara Berdoa",
+        level: "C2 · Mudah",
+        question: "Ketika berdoa, adab yang dianjurkan dalam materi adalah memulainya dengan membaca basmalah, hamdalah, atau selawat nabi, serta berdoa dengan...",
+        options: {
+          A: "Suara yang lembut dengan penuh pengharapan",
+          B: "Suara berteriak agar didengar orang sekitar",
+          C: "Rasa ragu apakah akan dikabulkan",
+          D: "Terburu-buru agar cepat selesai"
+        },
+        answer: "A",
+        keyConcept: "Tata cara berdoa: diawali basmalah/hamdalah/selawat nabi, dan dilakukan dengan suara lembut penuh pengharapan.",
+        analysis: "Jawaban A benar sesuai tata cara berdoa pada materi Bab 2. Opsi B, C, dan D bertentangan dengan adab berdoa."
+      },
+      {
+        id: 23,
+        chapter: "Bab 2",
+        topic: "Waktu-Waktu Utama Berdoa",
+        level: "C2 · Sedang",
+        question: "Manakah rangkaian berikut yang seluruhnya termasuk waktu-waktu utama untuk berdoa menurut materi?",
+        options: {
+          A: "Sepertiga malam terakhir, setelah salat fardu, hari Jumat, dan waktu antara azan dan iqamah",
+          B: "Tengah hari tepat saat matahari di atas kepala, waktu tidur siang, dan saat bermain",
+          C: "Saat imam sedang membaca khutbah hampir selesai dan waktu dilarang salat",
+          D: "Hanya pada bulan Ramadan pukul 12.00 siang"
+        },
+        answer: "A",
+        keyConcept: "Waktu utama berdoa: sepertiga malam terakhir, setelah salat fardu, hari Jumat, dan antara azan dan iqamah.",
+        analysis: "Jawaban A tepat karena memuat seluruh waktu utama berdoa yang disebutkan pada Bab 2. Opsi B, C, dan D tidak sesuai materi."
+      },
+
+      // ==================== BAB 3: PENGURUSAN JENAZAH & ZIARAH KUBUR (12 SOAL) ====================
+      {
+        id: 24,
+        chapter: "Bab 3",
+        topic: "Kewajiban Fardu Kifayah",
+        level: "C2 · Mudah",
+        question: "Kewajiban pengurusan jenazah bagi umat Islam yang masih hidup (memandikan, mengkafani, menyolatkan, menguburkan) berhukum fardu kifayah, yang artinya...",
+        options: {
+          A: "Wajib dilakukan sendiri oleh setiap orang Islam tanpa terkecuali",
+          B: "Jika sudah dilaksanakan oleh sebagian umat Islam maka kewajiban tersebut dianggap mencukupi, tetapi jika tidak ada yang melaksanakan maka seluruh umat di daerah itu berdosa",
+          C: "Hukumnya sunah muakkad dan boleh ditinggalkan tanpa dosa",
+          D: "Hanya wajib bagi keluarga dekat saja dan orang lain tidak terkena dampak"
+        },
+        answer: "B",
+        keyConcept: "Fardu kifayah: gugur/tercukupi jika sudah dilakukan sebagian umat Islam, namun jika tidak ada yang melakukan maka seluruh umat di daerah tersebut berdosa.",
+        analysis: "Jawaban B tepat menjelaskan pengertian fardu kifayah pada materi Bab 3. Opsi A menggambarkan fardu 'ain, sedangkan C dan D keliru."
+      },
+      {
+        id: 25,
+        chapter: "Bab 3",
+        topic: "Syarat Memandikan Jenazah",
+        level: "C2 · Sedang",
+        question: "Jenazah laki-laki dimandikan oleh laki-laki dan jenazah perempuan oleh perempuan kecuali suaminya. Jika yang ada hanya lawan jenis atau jenazah mengalami luka bakar sehingga tidak mungkin dimandikan, ketentuannya adalah...",
+        options: {
+          A: "Dibiarkan tanpa perlakuan apa pun",
+          B: "Cukup ditayamumkan (dan bila lawan jenis yang mentayamumi memakai kain pelapis)",
+          C: "Langsung dikuburkan tanpa dimandikan maupun ditayamumkan",
+          D: "Dimandikan oleh siapa saja tanpa penutup"
+        },
+        answer: "B",
+        keyConcept: "Jika hanya ada lawan jenis atau kondisi tidak mungkin dimandikan (seperti luka bakar), cukup ditayamumkan; yang mentayamumi memakai kain pelapis bila lawan jenis.",
+        analysis: "Jawaban B sesuai syarat memandikan jenazah pada poin 3 dan 4 di materi Bab 3."
+      },
+      {
+        id: 26,
+        chapter: "Bab 3",
+        topic: "Syarat & Petugas Memandikan Jenazah",
+        level: "C1 · Mudah",
+        question: "Sabda Rasulullah sallallahu alaihi wasallam pada materi memandikan jenazah menegaskan bahwa petugas yang memandikan jenazah hendaknya...",
+        options: {
+          A: "Orang-orang terpercaya (yang dapat dipercaya dan mampu menyimpan rahasia)",
+          B: "Memungut biaya tinggi dari keluarga jenazah",
+          C: "Memandikan di tempat terbuka agar dilihat umum",
+          D: "Menyelesaikan dalam satu kali siraman saja"
+        },
+        answer: "A",
+        keyConcept: "Rasulullah bersabda: 'Hendaknya memandikan jenazah di antara kamu orang-orang terpercaya' serta mampu menyimpan rahasia.",
+        analysis: "Jawaban A tepat merujuk pada hadis dan syarat petugas memandikan jenazah pada materi. Opsi B, C, dan D bertentangan dengan ketentuan."
+      },
+      {
+        id: 27,
+        chapter: "Bab 3",
+        topic: "Cara Memandikan Jenazah",
+        level: "C2 · Sedang",
+        question: "Urutan atau hal yang dilakukan saat memandikan jenazah sesuai materi antara lain...",
+        options: {
+          A: "Diletakkan di tempat terbuka, dimulai dari kaki kiri, dan disiram genap dua kali saja",
+          B: "Diberi pakaian basahan menutup aurat, perut dipijit perlahan agar kotoran keluar, dibersihkan dari najis, dimulai dari anggota wudu sebelah kanan dengan bilangan ganjil (3, 5, atau 7 kali), dan siraman terakhir dicampur kapur barus",
+          C: "Tidak perlu dikeringkan rambutnya agar kain kafan tetap basah",
+          D: "Kapurnya diletakkan sebelum dimandikan di bagian wajah"
+        },
+        answer: "B",
+        keyConcept: "Cara memandikan: tempat terlindung & lebih tinggi, pakaian basahan menutup aurat, pijit perut perlahan, bersihkan najis, mulai anggota wudu kanan, jumlah ganjil (3/5/7), siraman terakhir pakai kapur barus, rambut dihanduki & dirapikan.",
+        analysis: "Jawaban B merangkum langkah-langkah memandikan jenazah secara akurat sesuai poin 1–8 pada materi."
+      },
+      {
+        id: 28,
+        chapter: "Bab 3",
+        topic: "Mati Syahid",
+        level: "C3 · Sedang",
+        question: "Orang yang mati syahid karena membela agama atau perang melawan orang kafir tidak dimandikan dan tidak disolatkan, sedangkan yang mati syahid karena melaksanakan tugas, melahirkan anak, atau tertimbun tanah...",
+        options: {
+          A: "Tetap dimandikan dan disolatkan",
+          B: "Tidak boleh dikuburkan di pemakaman umum",
+          C: "Hanya dikafani tanpa boleh disolatkan",
+          D: "Dianggap bukan bagian dari mati syahid sama sekali"
+        },
+        answer: "A",
+        keyConcept: "Mati syahid karena tugas, melahirkan, atau tertimbun tanah tetap dimandikan dan disolatkan; yang tidak dimandikan & disolatkan adalah mati syahid karena membela agama/perang melawan kafir.",
+        analysis: "Jawaban A tepat sesuai penjelasan mati syahid pada materi Bab 3. Opsi B, C, dan D tidak sesuai materi."
+      },
+      {
+        id: 29,
+        chapter: "Bab 3",
+        topic: "Mengkafani Jenazah",
+        level: "C1 · Mudah",
+        question: "Jumlah lapis kain kafan yang disunnahkan untuk jenazah laki-laki dan jenazah perempuan sesuai materi adalah...",
+        options: {
+          A: "Laki-laki 5 lapis dan perempuan 3 lapis",
+          B: "Laki-laki 3 lapis dan perempuan 5 lapis",
+          C: "Keduanya wajib 7 lapis kain",
+          D: "Keduanya cukup 1 lapis kain"
+        },
+        answer: "B",
+        keyConcept: "Jenazah laki-laki disunnahkan kain kafan 3 lapis, sedangkan jenazah perempuan 5 lapis, diusahakan berwarna putih dan tidak berlebihan.",
+        analysis: "Jawaban B benar sesuai poin 1 mengkafani jenazah: laki-laki 3 lapis dan perempuan 5 lapis."
+      },
+      {
+        id: 30,
+        chapter: "Bab 3",
+        topic: "Biaya Pengurusan Jenazah",
+        level: "C2 · Sedang",
+        question: "Dari manakah seluruh biaya pengurusan jenazah diambil menurut ketentuan pada materi?",
+        options: {
+          A: "Dari harta peninggalan jenazah, atau jika tidak meninggalkan harta maka ditanggung oleh orang yang memelihara waktu hidup",
+          B: "Wajib ditanggung oleh kas negara sepenuhnya",
+          C: "Dari utang kepada tetangga terdekat",
+          D: "Tidak memerlukan biaya apa pun"
+        },
+        answer: "A",
+        keyConcept: "Biaya pengurusan jenazah diambil dari harta peninggalan jenazah; jika tidak ada, ditanggung oleh orang yang memelihara waktu hidup.",
+        analysis: "Jawaban A tepat sesuai poin 5 pada bagian mengkafani/biaya pengurusan jenazah dalam materi."
+      },
+      {
+        id: 31,
+        chapter: "Bab 3",
+        topic: "Rukun & Posisi Imam Salat Jenazah",
+        level: "C2 · Sedang",
+        question: "Dalam salat jenazah yang terdiri atas empat takbir, posisi berdiri imam berbeda sesuai jenis kelamin jenazah, yaitu...",
+        options: {
+          A: "Dekat kepala untuk jenazah laki-laki dan dekat pinggang untuk jenazah perempuan",
+          B: "Dekat pinggang untuk jenazah laki-laki dan dekat kepala untuk jenazah perempuan",
+          C: "Di belakang kaki untuk semua jenazah",
+          D: "Di samping kanan untuk jenazah laki-laki dan di kiri untuk perempuan"
+        },
+        answer: "A",
+        keyConcept: "Posisi imam salat jenazah: dekat kepala jika jenazah laki-laki, dan dekat pinggang jika jenazah perempuan.",
+        analysis: "Jawaban A benar sesuai cara melakukan salat jenazah pada materi. Opsi B, C, dan D terbalik atau tidak sesuai."
+      },
+      {
+        id: 32,
+        chapter: "Bab 3",
+        topic: "Urutan Bacaan Salat Jenazah",
+        level: "C2 · Sedang",
+        question: "Setelah takbiratul ihram (takbir pertama) pada salat jenazah, bacaan yang dibaca adalah...",
+        options: {
+          A: "Doa untuk jenazah ('Allahummaghfir lahu...')",
+          B: "Surah Al-Fatihah",
+          C: "Doa penutup ('Allahumma la tahrimna ajrohu...')",
+          D: "Salam"
+        },
+        answer: "B",
+        keyConcept: "Takbir ke-1: Al-Fatihah; Takbir ke-2 (angkat tangan): selawat nabi; Takbir ke-3: doa untuk jenazah; Takbir ke-4: doa 'Allahumma la tahrimna ajrohu/ajroha...'; lalu salam.",
+        analysis: "Jawaban B tepat karena takbiratul ihram pertama diteruskan membaca Al-Fatihah. Takbir kedua membaca selawat nabi, takbir ketiga doa untuk jenazah, dan takbir keempat doa 'Allahumma la tahrimna...'."
+      },
+      {
+        id: 33,
+        chapter: "Bab 3",
+        topic: "Doa Takbir Keempat Salat Jenazah",
+        level: "C3 · Sedang",
+        question: "Lafaz 'Allahumma la tahrimna ajrohu wala taftinna ba'dahu' pada takbir keempat salat jenazah digunakan untuk jenazah...",
+        options: {
+          A: "Laki-laki",
+          B: "Perempuan",
+          C: "Anak kecil saja",
+          D: "Mati syahid perang"
+        },
+        answer: "A",
+        keyConcept: "Takbir ke-4: untuk laki-laki 'Allahumma la tahrimna ajrohu wala taftinna ba'dahu', sedangkan untuk perempuan 'Allahumma la tahrimna ajroha wala taftinna ba'daha'.",
+        analysis: "Jawaban A benar karena akhiran '-hu' merujuk pada jenazah laki-laki, sedangkan untuk perempuan menggunakan akhiran '-ha' ('ajroha' dan 'ba'daha')."
+      },
+      {
+        id: 34,
+        chapter: "Bab 3",
+        topic: "Menguburkan Jenazah",
+        level: "C1 · Mudah",
+        question: "Jenazah dikuburkan setelah disolatkan. Menguburkan jenazah berarti...",
+        options: {
+          A: "Memasukkan jenazah ke liang lahat yang telah disediakan",
+          B: "Menyimpan peti di atas permukaan tanah tanpa ditutup",
+          C: "Memandikan kembali jenazah di tepi kubur",
+          D: "Membacakan khutbah Jumat sebelum dikafani"
+        },
+        answer: "A",
+        keyConcept: "Jenazah dikuburkan setelah disolatkan dengan memasukkan jenazah ke liang lahat yang telah disediakan.",
+        analysis: "Jawaban A tepat sesuai penjelasan menguburkan jenazah pada Bab 3."
+      },
+      {
+        id: 35,
+        chapter: "Bab 3",
+        topic: "Takziah & Ziarah Kubur",
+        level: "C1 · Mudah",
+        question: "Topik penutup pada Bab 3 materi yang dipelajari meliputi kewajiban pengurusan jenazah hingga...",
+        options: {
+          A: "Takziah dan ziarah kubur",
+          B: "Hukum puasa sunah enam hari Syawal",
+          C: "Tata cara salat gerhana matahari",
+          D: "Ketentuan pembagian zakat fitrah"
+        },
+        answer: "A",
+        keyConcept: "Bab 3 mencakup pengurusan jenazah (memandikan, mengkafani, menyolatkan, menguburkan), takziah, dan ziarah kubur.",
+        analysis: "Jawaban A benar karena takziah dan ziarah kubur tercantum sebagai bagian dari Bab 3 pada materi yang diberikan."
+      }
+    ];
+
+    // ==================== STATE APLIKASI ====================
+    const state = {
+      mode: "student", // 'student' | 'teacher'
+      studentChapter: "all", // 'all' | 'Bab 1' | 'Bab 2' | 'Bab 3'
+      answers: {}, // { [questionId]: 'A' | 'B' | 'C' | 'D' }
+      submitted: false,
+      reviewMode: false,
+      timerEnabled: false,
+      secondsElapsed: 0,
+      timerInterval: null
+    };
+
+    // ==================== INISIALISASI ====================
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("instantFeedbackToggle").addEventListener("change", () => {
+        renderStudentView();
+      });
+      renderStudentView();
+      renderTeacherView();
+    });
+
+    // ==================== NOTIFIKASI / TOAST ====================
+    let toastTimeout = null;
+    function showToast(message, isSuccess = true) {
+      const banner = document.getElementById("toastBanner");
+      const msgEl = document.getElementById("toastMessage");
+      const iconEl = document.getElementById("toastIcon");
+      msgEl.textContent = message;
+      iconEl.textContent = isSuccess ? "✓" : "!";
+      iconEl.className = isSuccess ? "text-emerald-400 font-bold" : "text-amber-400 font-bold";
+      banner.classList.remove("hidden");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add("hidden");
+      }, 3200);
+    }
+
+    function hideToast() {
+      document.getElementById("toastBanner").classList.add("hidden");
+    }
+
+    // ==================== GANTI MODE SISWA / GURU ====================
+    function switchMode(newMode) {
+      state.mode = newMode;
+      const studentBtn = document.getElementById("btnModeStudent");
+      const teacherBtn = document.getElementById("btnModeTeacher");
+      const studentView = document.getElementById("studentView");
+      const teacherView = document.getElementById("teacherView");
+
+      if (newMode === "student") {
+        studentBtn.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-700 text-white shadow-sm";
+        teacherBtn.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:bg-white";
+        studentView.classList.remove("hidden");
+        teacherView.classList.add("hidden");
+        renderStudentView();
+      } else {
+        teacherBtn.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-700 text-white shadow-sm";
+        studentBtn.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-700 hover:bg-white";
+        teacherView.classList.remove("hidden");
+        studentView.classList.add("hidden");
+        renderTeacherView();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ==================== LOGIKA MODE SISWA ====================
+    function getFilteredStudentQuestions() {
+      if (state.studentChapter === "all") return QUESTIONS;
+      return QUESTIONS.filter((q) => q.chapter === state.studentChapter);
+    }
+
+    function setStudentChapter(chapter) {
+      state.studentChapter = chapter;
+      document.querySelectorAll(".chapter-btn").forEach((btn) => {
+        const isActive = btn.getAttribute("data-chapter") === chapter;
+        btn.className = isActive
+          ? "chapter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-700 text-white shadow-sm transition"
+          : "chapter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sand-100 hover:bg-sand-200 text-slate-700 transition";
+      });
+      renderStudentView();
+    }
+
+    function selectAnswer(questionId, optionKey) {
+      if (state.submitted && !state.reviewMode) return;
+      state.answers[questionId] = optionKey;
+      renderStudentView();
+    }
+
+    function toggleTimer() {
+      state.timerEnabled = !state.timerEnabled;
+      const display = document.getElementById("timerDisplay");
+      if (state.timerEnabled) {
+        display.textContent = formatTime(state.secondsElapsed);
+        state.timerInterval = setInterval(() => {
+          state.secondsElapsed += 1;
+          display.textContent = formatTime(state.secondsElapsed);
+        }, 1000);
+        showToast("Timer diaktifkan.");
+      } else {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+        display.textContent = "Timer: Off";
+        showToast("Timer dimatikan.", false);
+      }
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `Waktu: ${m}:${s}`;
+    }
+
+    function resetStudentQuiz() {
+      state.answers = {};
+      state.submitted = false;
+      state.reviewMode = false;
+      state.secondsElapsed = 0;
+      document.getElementById("resultSummaryCard").classList.add("hidden");
+      if (state.timerEnabled) {
+        document.getElementById("timerDisplay").textContent = formatTime(0);
+      }
+      renderStudentView();
+      showToast("Jawaban direset. Silakan mulai mengerjakan kembali.");
+    }
+
+    function submitStudentQuiz() {
+      const list = getFilteredStudentQuestions();
+      const answeredCount = list.filter((q) => Boolean(state.answers[q.id])).length;
+      if (answeredCount === 0) {
+        showToast("Pilih minimal satu jawaban sebelum mengumpulkan.", false);
+        return;
+      }
+
+      state.submitted = true;
+      state.reviewMode = true;
+
+      let totalCorrect = 0;
+      list.forEach((q) => {
+        if (state.answers[q.id] === q.answer) totalCorrect += 1;
+      });
+
+      const score = Math.round((totalCorrect / list.length) * 100);
+      const summaryCard = document.getElementById("resultSummaryCard");
+      summaryCard.classList.remove("hidden");
+
+      document.getElementById("resultHeading").textContent = `Skor Anda: ${score} / 100`;
+      document.getElementById("resultSubtext").textContent =
+        `Jawaban benar: ${totalCorrect} dari ${list.length} soal (${state.studentChapter === "all" ? "Semua Bab" : state.studentChapter}).`;
+
+      // Hitung rincian per bab dari seluruh 35 soal
+      const chapters = ["Bab 1", "Bab 2", "Bab 3"];
+      const breakdownGrid = document.getElementById("chapterBreakdownGrid");
+      breakdownGrid.innerHTML = chapters
+        .map((ch) => {
+          const chQuestions = QUESTIONS.filter((q) => q.chapter === ch);
+          const chCorrect = chQuestions.filter((q) => state.answers[q.id] === q.answer).length;
+          const chPct = Math.round((chCorrect / chQuestions.length) * 100);
+          return `
+            <div class="rounded-xl bg-sand-50 border border-sand-200 p-4">
+              <div class="text-xs font-bold text-emerald-700">${ch}</div>
+              <div class="text-lg font-extrabold text-slate-900 mt-0.5">${chCorrect} / ${chQuestions.length} Benar</div>
+              <div class="text-xs text-slate-600 mt-0.5">Ketepatan: ${chPct}%</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      renderStudentView();
+      summaryCard.scrollIntoView({ behavior: "smooth", block: "start" });
+      showToast(`Kuis selesai dinilai! Skor Anda: ${score}/100.`);
+    }
+
+    function reviewAllAnswers() {
+      state.reviewMode = true;
+      renderStudentView();
+      const firstQ = document.getElementById("studentQuestionsContainer");
+      if (firstQ) firstQ.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function updateProgressBar(filteredList) {
+      const answered = filteredList.filter((q) => Boolean(state.answers[q.id])).length;
+      const total = filteredList.length;
+      const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+      document.getElementById("progressLabel").textContent = `Terjawab: ${answered} dari ${total} soal`;
+      document.getElementById("progressPercent").textContent = `${pct}%`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    function renderStudentView() {
+      const list = getFilteredStudentQuestions();
+      updateProgressBar(list);
+
+      const instantFeedback = document.getElementById("instantFeedbackToggle").checked;
+      const container = document.getElementById("studentQuestionsContainer");
+
+      container.innerHTML = list
+        .map((q, idx) => {
+          const userAns = state.answers[q.id];
+          const showExplanation = (instantFeedback && Boolean(userAns)) || state.submitted;
+          const isCorrect = userAns === q.answer;
+
+          const optionEntries = Object.entries(q.options);
+          const optionsHtml = optionEntries
+            .map(([key, text]) => {
+              const isSelected = userAns === key;
+              let cardStyle = "border-sand-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 text-slate-800";
+              let badgeStyle = "bg-sand-100 text-slate-700";
+
+              if (showExplanation) {
+                if (key === q.answer) {
+                  cardStyle = "border-emerald-600 bg-emerald-50 text-emerald-950 font-medium";
+                  badgeStyle = "bg-emerald-700 text-white";
+                } else if (isSelected && key !== q.answer) {
+                  cardStyle = "border-rose-500 bg-rose-50 text-rose-950";
+                  badgeStyle = "bg-rose-600 text-white";
+                }
+              } else if (isSelected) {
+                cardStyle = "border-emerald-700 bg-emerald-50 text-slate-900 font-medium";
+                badgeStyle = "bg-emerald-700 text-white";
+              }
+
+              return `
+                <button
+                  type="button"
+                  onclick="selectAnswer(${q.id}, '${key}')"
+                  class="w-full text-left p-3.5 rounded-xl border-2 transition-all flex items-start gap-3 ${cardStyle}"
+                >
+                  <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${badgeStyle}">
+                    ${key}
+                  </span>
+                  <span class="text-sm sm:text-[15px] leading-relaxed flex-1">${escapeHtml(text)}</span>
+                </button>
+              `;
+            })
+            .join("");
+
+          let feedbackHtml = "";
+          if (showExplanation) {
+            feedbackHtml = `
+              <div class="mt-4 pt-4 border-t border-sand-200 rounded-xl bg-sand-50 p-4 space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                  ${
+                    userAns
+                      ? isCorrect
+                        ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Jawaban Anda Tepat (${userAns})</span>`
+                        : `<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">Jawaban Anda: ${userAns} · Kunci: ${q.answer}</span>`
+                      : `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">Belum dijawab · Kunci: ${q.answer}</span>`
+                  }
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(q.analysis)}</p>
+              </div>
+            `;
+          }
+
+          return `
+            <article class="bg-white rounded-2xl border border-sand-200 shadow-sm p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold">
+                    Soal ${q.id} <span class="font-normal opacity-80">(#${idx + 1} tampil)</span>
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg bg-sand-100 text-slate-700 text-xs font-semibold">
+                    ${escapeHtml(q.chapter)} · ${escapeHtml(q.topic)}
+                  </span>
+                </div>
+                <span class="text-xs font-medium text-slate-500">${escapeHtml(q.level)}</span>
+              </div>
+
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-4">
+                ${escapeHtml(q.question)}
+              </h3>
+
+              <div class="grid grid-cols-1 gap-2.5">
+                ${optionsHtml}
+              </div>
+
+              ${feedbackHtml}
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    // ==================== LOGIKA MODE GURU ====================
+    function renderTeacherView() {
+      const searchQuery = (document.getElementById("teacherSearchInput")?.value || "").trim().toLowerCase();
+      const chapterFilter = document.getElementById("teacherChapterSelect")?.value || "all";
+
+      const filtered = QUESTIONS.filter((q) => {
+        const matchesChapter = chapterFilter === "all" || q.chapter === chapterFilter;
+        if (!matchesChapter) return false;
+        if (!searchQuery) return true;
+
+        const haystack = [
+          `soal ${q.id}`,
+          q.id.toString(),
+          q.chapter,
+          q.topic,
+          q.level,
+          q.question,
+          q.answer,
+          q.keyConcept,
+          q.analysis,
+          ...Object.values(q.options)
+        ]
+          .join(" ")
+          .toLowerCase();
+
+        return haystack.includes(searchQuery);
+      });
+
+      const statsBar = document.getElementById("teacherStatsBar");
+      const bab1Count = QUESTIONS.filter((q) => q.chapter === "Bab 1").length;
+      const bab2Count = QUESTIONS.filter((q) => q.chapter === "Bab 2").length;
+      const bab3Count = QUESTIONS.filter((q) => q.chapter === "Bab 3").length;
+      statsBar.innerHTML = `
+        <span class="px-3 py-1 rounded-full bg-sand-100 text-slate-700">Menampilkan: ${filtered.length} / ${QUESTIONS.length} Soal</span>
+        <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800">Bab 1: ${bab1Count} soal</span>
+        <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800">Bab 2: ${bab2Count} soal</span>
+        <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800">Bab 3: ${bab3Count} soal</span>
+      `;
+
+      const container = document.getElementById("teacherQuestionsContainer");
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-sand-200 p-8 text-center text-slate-600">
+            Tidak ada soal yang cocok dengan kata kunci atau filter bab yang dipilih.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((q) => {
+          const optsHtml = Object.entries(q.options)
+            .map(([key, val]) => {
+              const isKey = key === q.answer;
+              return `
+                <div class="p-3 rounded-xl border ${
+                  isKey
+                    ? "border-emerald-600 bg-emerald-50 text-emerald-950 font-semibold"
+                    : "border-sand-200 bg-sand-50/60 text-slate-700"
+                } flex items-start gap-2.5 text-sm">
+                  <span class="w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold shrink-0 ${
+                    isKey ? "bg-emerald-700 text-white" : "bg-sand-200 text-slate-700"
+                  }">${key}</span>
+                  <span class="flex-1">${escapeHtml(val)} ${isKey ? '<span class="text-emerald-700 text-xs font-bold ml-1">[KUNCI]</span>' : ""}</span>
+                </div>
+              `;
+            })
+            .join("");
+
+          return `
+            <article class="bg-white rounded-2xl border border-sand-200 shadow-sm p-5 sm:p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sand-100 pb-3">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">
+                    No. ${q.id}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-xs font-bold">
+                    ${escapeHtml(q.chapter)}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg bg-sand-100 text-slate-700 text-xs font-semibold">
+                    ${escapeHtml(q.topic)}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                    ${escapeHtml(q.level)}
+                  </span>
+                </div>
+                <span class="px-3 py-1 rounded-lg bg-emerald-700 text-white text-xs font-extrabold">
+                  Kunci Jawaban: ${q.answer}
+                </span>
+              </div>
+
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                ${escapeHtml(q.question)}
+              </h3>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                ${optsHtml}
+              </div>
+
+              <!-- Blok Analisis Soal -->
+              <div class="rounded-xl bg-sand-50 border border-sand-200 p-4 space-y-2">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                  Analisis Butir Soal
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700">
+                  <strong class="text-slate-900">Pokok Materi / Gagasan Kunci:</strong> ${escapeHtml(q.keyConcept)}
+                </p>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <strong class="text-slate-900">Telaah Kunci & Pengecoh:</strong> ${escapeHtml(q.analysis)}
+                </p>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    // ==================== EKSPOR JSON & MODAL GITHUB ====================
+    function exportQuestionsJSON() {
+      try {
+        const jsonText = JSON.stringify(QUESTIONS, null, 2);
+        const tempTextarea = document.createElement("textarea");
+        tempTextarea.value = jsonText;
+        tempTextarea.setAttribute("readonly", "");
+        tempTextarea.style.position = "absolute";
+        tempTextarea.style.left = "-9999px";
+        document.body.appendChild(tempTextarea);
+        tempTextarea.select();
+        const copied = document.execCommand("copy");
+        document.body.removeChild(tempTextarea);
+        if (copied) {
+          showToast("Data 35 soal, kunci & analisis (JSON) berhasil disalin ke clipboard.");
+        } else {
+          showToast("Gagal menyalin otomatis. Silakan gunakan cetak/simpan PDF.", false);
+        }
+      } catch (err) {
+        showToast("Terjadi kendala saat menyalin data.", false);
+      }
+    }
+
+    function openGithubModal() {
+      document.getElementById("githubModal").classList.remove("hidden");
+    }
+
+    function closeGithubModal() {
+      document.getElementById("githubModal").classList.add("hidden");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
